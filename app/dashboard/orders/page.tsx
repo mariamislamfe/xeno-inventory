@@ -9,6 +9,7 @@ import { namesMatch, findMergeGroups, mergeGroupKey } from "@/lib/merge";
 import { reviewStatus, withStatus, ordersCountLabel, type ReviewStatus } from "@/lib/order-status";
 import { GOV_EN } from "@/lib/shopify/provinces";
 import { ShipModal } from "@/components/orders/ShipModal";
+import { CustomerOrdersModal } from "@/components/orders/CustomerOrdersModal";
 import { printOrderLabel } from "@/lib/print-label";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { saveOrderNav } from "@/lib/order-nav";
@@ -690,6 +691,7 @@ export default function OrdersPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [updatingId,  setUpdatingId]  = useState<string | null>(null);
   const [statusMenuId,setStatusMenuId]= useState<string | null>(null);
+  const [historyOf,   setHistoryOf]   = useState<XenoOrder | null>(null);   // 🔁 badge → customer's orders
   const [confirm, confirmDialog] = useConfirm();
   // Pagination
   const [pageSize,    setPageSize]    = useState(50);
@@ -1196,6 +1198,17 @@ export default function OrdersPage() {
         </div>
       )}
 
+      {/* 🔁 badge: this customer's orders and whether they received them */}
+      {historyOf?.customerId && (
+        <CustomerOrdersModal
+          open
+          onClose={() => setHistoryOf(null)}
+          customerId={historyOf.customerId}
+          customerName={historyOf.customerName}
+          currentOrderId={historyOf.id}
+        />
+      )}
+
       {/* Ship straight from the list (truck icon) */}
       {shipOrder && (
         <ShipModal
@@ -1313,11 +1326,12 @@ export default function OrdersPage() {
                           <div>
                             <p className="font-semibold text-[var(--text-primary)] text-xs">{order.customerName}</p>
                             <p className="text-[11px] text-[var(--text-muted)] font-mono" dir="ltr">{order.customerPhone}</p>
-                            {order.customerOrdersCount != null && order.customerOrdersCount > 1 && (
-                              <span className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)]"
-                                title="عدد طلبات العميل في Shopify، الطلب ده منهم">
+                            {order.customerOrdersCount != null && order.customerOrdersCount > 1 && order.customerId && (
+                              <button type="button" onClick={() => setHistoryOf(order)}
+                                className="inline-block mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)] hover:ring-1 hover:ring-[var(--primary)] cursor-pointer"
+                                title="اضغط لعرض طلبات العميل وهل استلمها">
                                 🔁 {ordersCountLabel(order.customerOrdersCount)}
-                              </span>
+                              </button>
                             )}
                           </div>
                         </td>
