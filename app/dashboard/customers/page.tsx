@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
 import type { XenoCustomer } from "@/lib/shopify/customers";
+import { CustomerOrdersModal } from "@/components/orders/CustomerOrdersModal";
 
 const STATUS_OPTIONS = [
   { value: "",         label: "جميع العملاء" },
@@ -34,6 +35,7 @@ export default function CustomersPage() {
   const [searchInput,  setSearchInput]  = useState("");
   const [statusFilter, setStatusFilter] = useState<"active" | "inactive" | "">("");
   const [selectedIds,  setSelectedIds]  = useState<Set<string>>(new Set());
+  const [historyOf,    setHistoryOf]    = useState<XenoCustomer | null>(null);   // orders-count click
   const { success, error } = useToast();
   const searchTimer = useRef<ReturnType<typeof setTimeout>>(null);
 
@@ -247,7 +249,15 @@ export default function CustomersPage() {
                         <span className="text-xs text-[var(--text-secondary)]">{customer.governorate || "—"}</span>
                       </td>
                       <td>
-                        <span className="text-xs font-semibold text-[var(--text-primary)]" dir="ltr">{customer.ordersCount}</span>
+                        {customer.ordersCount > 0 ? (
+                          <button type="button" onClick={() => setHistoryOf(customer)}
+                            className="min-w-11 min-h-8 px-2 rounded-full text-xs font-semibold bg-[var(--primary-light)] text-[var(--primary)] hover:ring-1 hover:ring-[var(--primary)]"
+                            title="اضغط لعرض الطلبات وهل استلمها" dir="ltr">
+                            {customer.ordersCount}
+                          </button>
+                        ) : (
+                          <span className="text-xs font-semibold text-[var(--text-muted)]" dir="ltr">0</span>
+                        )}
                       </td>
                       <td>
                         <span className="text-xs font-semibold text-[var(--primary)]" dir="ltr">
@@ -296,6 +306,11 @@ export default function CustomersPage() {
           </>
         )}
       </div>
+
+      {historyOf && (
+        <CustomerOrdersModal open onClose={() => setHistoryOf(null)}
+          customerId={historyOf.shopifyId} customerName={historyOf.name} />
+      )}
     </div>
   );
 }

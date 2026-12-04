@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
 import type { XenoOrder } from "@/lib/shopify/orders";
 import { ShipModal } from "@/components/orders/ShipModal";
+import { CustomerOrdersModal } from "@/components/orders/CustomerOrdersModal";
 import { neighboursFromList } from "@/lib/order-nav";
 import { reviewStatus, withStatus, ordersCountLabel, type ReviewStatus } from "@/lib/order-status";
 import { printOrderLabel } from "@/lib/print-label";
@@ -578,6 +579,7 @@ export function OrderDetailsClient({ order: initialOrder, history = [] }: OrderD
   const [editOpen,       setEditOpen]       = useState(false);
   const [editItemsOpen,  setEditItemsOpen]  = useState(false);
   const [shipOpen,       setShipOpen]       = useState(false);
+  const [historyOpen,    setHistoryOpen]    = useState(false);   // customer's orders (from the count badge)
   const { error: toastError } = useToast();
   const [confirm, confirmDialog] = useConfirm();
 
@@ -775,11 +777,17 @@ export function OrderDetailsClient({ order: initialOrder, history = [] }: OrderD
                 <div>
                   <p className="text-sm font-semibold text-[var(--text-primary)]">{order.customerName}</p>
                   {order.customerOrdersCount != null && (
-                    <span className={`inline-block mt-0.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${
-                      order.customerOrdersCount > 1 ? "bg-[var(--primary-light)] text-[var(--primary)]" : "bg-[var(--bg-base)] text-[var(--text-muted)]"
-                    }`}>
-                      {ordersCountLabel(order.customerOrdersCount)}
-                    </span>
+                    order.customerOrdersCount > 1 && order.customerId ? (
+                      <button type="button" onClick={() => setHistoryOpen(true)}
+                        className="inline-block mt-0.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)] hover:ring-1 hover:ring-[var(--primary)] cursor-pointer"
+                        title="اضغط لعرض طلبات العميل وهل استلمها">
+                        🔁 {ordersCountLabel(order.customerOrdersCount)}
+                      </button>
+                    ) : (
+                      <span className="inline-block mt-0.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-base)] text-[var(--text-muted)]">
+                        {ordersCountLabel(order.customerOrdersCount)}
+                      </span>
+                    )
                   )}
                   <p className="text-[11px] text-[var(--text-muted)]">{order.email}</p>
                 </div>
@@ -920,6 +928,10 @@ export function OrderDetailsClient({ order: initialOrder, history = [] }: OrderD
       />
       <ShipModal open={shipOpen} order={order} onClose={() => setShipOpen(false)}
         onDone={(tracking) => setOrder((o) => ({ ...o, trackingNumber: tracking, shippingProvider: "J&T Express" }))} />
+      {historyOpen && order.customerId && (
+        <CustomerOrdersModal open onClose={() => setHistoryOpen(false)}
+          customerId={order.customerId} customerName={order.customerName} currentOrderId={order.id} />
+      )}
     </div>
   );
 }
