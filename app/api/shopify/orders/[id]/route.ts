@@ -42,7 +42,17 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!SHOP || !TOKEN) return NextResponse.json({ error: "Shopify not configured" }, { status: 503 });
 
   const body = await req.json();
-  const { note, tags, phone, address1, city, province, name } = body;
+  const { note, tags, phone, address1, city, province } = body;
+
+  // Customer name: trimmed, single-spaced, max 100 chars. Shopify derives the
+  // display name from first_name/last_name, so both are set (first word / rest).
+  let name: string | undefined;
+  if (body.name !== undefined) {
+    if (typeof body.name !== "string") return NextResponse.json({ error: "اسم العميل غير صالح" }, { status: 400 });
+    name = body.name.trim().replace(/\s+/g, " ");
+    if (!name)            return NextResponse.json({ error: "اسم العميل مطلوب" }, { status: 400 });
+    if (name.length > 100) return NextResponse.json({ error: "اسم العميل طويل جدًا" }, { status: 400 });
+  }
 
   // Build Shopify order update payload
   interface UpdatePayload {
@@ -60,7 +70,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (address1) addrFields.address1 = address1;
   if (city)     addrFields.city     = city;
   if (province) addrFields.province = GOV_EN[province] ?? province;
-  if (name)     addrFields.name     = name;
+  if (name) {
+    const [first, ...rest] = name.split(" ");
+    addrFields.first_name = first;
+    addrFields.last_name  = rest.join(" ");
+  }
   if (Object.keys(addrFields).length) update.shipping_address = addrFields;
 
   try {

@@ -294,6 +294,7 @@ interface EditModalProps {
 }
 
 function EditModal({ open, order, onClose, onSaved }: EditModalProps) {
+  const [name,     setName]     = useState(order.customerName === order.email ? "" : order.customerName);
   const [phone,    setPhone]    = useState(order.customerPhone);
   const [address,  setAddress]  = useState(order.address);
   const [addr,     setAddr]     = useState<AddressValue>({ province: order.governorate, city: order.city, area: "" });
@@ -304,6 +305,7 @@ function EditModal({ open, order, onClose, onSaved }: EditModalProps) {
   // Sync fields from latest order state every time the modal opens
   React.useEffect(() => {
     if (open) {
+      setName(order.customerName === order.email ? "" : order.customerName);
       setPhone(order.customerPhone);
       setAddress(order.address);
       setAddr({ province: order.governorate, city: order.city, area: "" });
@@ -318,14 +320,18 @@ function EditModal({ open, order, onClose, onSaved }: EditModalProps) {
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSave() {
+    const cleanName = name.trim().replace(/\s+/g, " ");
+    if (!cleanName) { error("بيانات ناقصة", "اكتب اسم العميل"); return; }
     if (!addr.province || !addr.city) { error("بيانات ناقصة", "اختار المحافظة والمدينة"); return; }
     setSaving(true);
     const fullAddress = addr.area ? `${addr.area}، ${address}` : address;
+    // Send the name only when it changed, so the order log doesn't show a fake "الاسم" edit
+    const nameChanged = cleanName !== order.customerName.trim();
     try {
       const res = await fetch(`/api/shopify/orders/${order.shopifyId}`, {
         method:  "PUT",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ phone, address1: fullAddress, city: addr.city, province: addr.province, note }),
+        body:    JSON.stringify({ ...(nameChanged ? { name: cleanName } : {}), phone, address1: fullAddress, city: addr.city, province: addr.province, note }),
       });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error ?? "فشل الحفظ");
@@ -353,6 +359,11 @@ function EditModal({ open, order, onClose, onSaved }: EditModalProps) {
       }
     >
       <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">اسم العميل</label>
+          <input value={name} onChange={(e) => setName(e.target.value)}
+            className="form-input" maxLength={100} placeholder="الاسم بالكامل" autoComplete="off" />
+        </div>
         <div>
           <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">رقم الهاتف</label>
           <input value={phone} onChange={(e) => setPhone(e.target.value)}
