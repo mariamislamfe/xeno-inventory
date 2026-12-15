@@ -28,11 +28,27 @@ interface ShopifyZone {
 // "Kafr el-Sheikh" / "Kafr El Sheikh" / "kafrelsheikh" → same key
 const provKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+// Fixed shipping prices (EGP) for governorates the Shopify zones don't price,
+// used for orders created from the dashboard. These win over the Shopify lookup.
+// Keyed by provKey(English name); Arabic names are mapped to English by the client.
+const FIXED_RATES: Record<string, number> = {
+  [provKey("Qena")]:        80,
+  [provKey("Beni Suef")]:   80,
+  [provKey("Asyut")]:       80,
+  [provKey("Assiut")]:      80,
+  [provKey("Red Sea")]:     90,
+  [provKey("New Valley")]:  90,
+  [provKey("South Sinai")]: 90,
+};
+
 export const revalidate = 300;
 
 export async function GET(req: NextRequest) {
   const province   = req.nextUrl.searchParams.get("province") ?? "";
   const orderTotal = parseFloat(req.nextUrl.searchParams.get("total") ?? "0");
+
+  const fixed = FIXED_RATES[provKey(province)];
+  if (fixed != null) return NextResponse.json({ rate: fixed, title: DEFAULT_TITLE });
 
   if (!SHOP || !TOKEN) {
     return NextResponse.json({ rate: DEFAULT_COST, title: DEFAULT_TITLE });
