@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { toLocal } from "@/lib/phone";
+import { SENDER_PHONE } from "@/lib/sender";
 import { resolveJTAddress } from "@/lib/jt/address";
 
 // ── J&T Express Egypt API Client ─────────────────────────────────────────────
@@ -150,10 +151,6 @@ export function buildAddOrderBiz(order: JTOrderInput): { ok: true; biz: Record<s
   if (receiverPhone.length !== 11) {
     return { ok: false, error: `رقم موبايل العميل غير صالح: "${order.phone}" — لازم 11 رقم` };
   }
-  const senderPhone = toLocal(process.env.XENO_SENDER_PHONE);
-  if (senderPhone.length !== 11) {
-    return { ok: false, error: "XENO_SENDER_PHONE غير مضبوط أو مش 11 رقم" };
-  }
 
   // prov/city/area must match J&T's address table exactly
   const receiverAddr = resolveJTAddress({ governorate: order.governorate, city: order.city, address: order.address });
@@ -203,8 +200,8 @@ export function buildAddOrderBiz(order: JTOrderInput): { ok: true; biz: Record<s
 
     sender: {
       name:        (process.env.XENO_SENDER_NAME ?? "XENO").slice(0, 50),
-      mobile:      senderPhone,
-      phone:       senderPhone,
+      mobile:      SENDER_PHONE,
+      phone:       SENDER_PHONE,
       countryCode: "EGY",
       prov:        senderAddr.prov,
       city:        senderAddr.city,

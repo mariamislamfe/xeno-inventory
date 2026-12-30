@@ -3,13 +3,13 @@ import { logOrderAction } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/client";
 import { printJTOrder } from "@/lib/jt/client";
 import { getLabelData } from "@/lib/label-items";
-import { toLocal } from "@/lib/phone";
+import { SENDER_PHONE } from "@/lib/sender";
 
 // Printed as the one-line sender on the waybill
 function senderInfo() {
   return {
     name:  process.env.XENO_SENDER_NAME ?? "XENO",
-    phone: toLocal(process.env.XENO_SENDER_PHONE ?? ""),
+    phone: SENDER_PHONE,
     city:  process.env.XENO_CITY ?? "",
   };
 }

@@ -1,6 +1,7 @@
 // Egyptian address tree from the J&T "Addresses with codes" sheet.
 // Data lives in jt-addresses.json — regenerate it from the sheet rather than editing by hand.
 import raw from "./jt-addresses.json";
+import { HIDDEN_PROVINCES } from "./hidden-provinces";
 
 export interface EgyptArea {
   name: string;
@@ -136,13 +137,16 @@ export function rankByQuery<T extends { norm: string }>(items: T[], query: strin
 export interface CityEntry { province: string; city: string; norm: string }
 export interface AreaEntry { province: string; city: string; area: string; norm: string }
 
-export const PROVINCE_ENTRIES = EGYPT_DIVISIONS.map((p) => ({ province: p.name, norm: normalizeArabic(p.name) }));
+// What the address picker offers
+const OFFERED = EGYPT_DIVISIONS.filter((p) => !HIDDEN_PROVINCES.includes(p.name));
 
-export const CITY_ENTRIES: CityEntry[] = EGYPT_DIVISIONS.flatMap((p) =>
+export const PROVINCE_ENTRIES = OFFERED.map((p) => ({ province: p.name, norm: normalizeArabic(p.name) }));
+
+export const CITY_ENTRIES: CityEntry[] = OFFERED.flatMap((p) =>
   p.cities.map((c) => ({ province: p.name, city: c.name, norm: normalizeArabic(c.name) }))
 );
 
-export const AREA_ENTRIES: AreaEntry[] = EGYPT_DIVISIONS.flatMap((p) =>
+export const AREA_ENTRIES: AreaEntry[] = OFFERED.flatMap((p) =>
   p.cities.flatMap((c) => c.areas.map((a) => ({ province: p.name, city: c.name, area: a.name, norm: normalizeArabic(a.name) })))
 );
 

@@ -5,6 +5,8 @@ import type { ShopifyOrderRaw, XenoOrder } from "@/lib/shopify/orders";
 import { phoneKey, toE164, toLocal } from "@/lib/phone";
 import { withShipmentTracking } from "@/lib/shipments";
 import { GOV_EN } from "@/lib/shopify/provinces";
+import { getShippingRate } from "@/lib/shopify/shipping-rates";
+import { HIDDEN_PROVINCES } from "@/lib/data/hidden-provinces";
 import { withCustomerCountsAndActions } from "@/lib/shopify/customer-counts";
 import { isMergeCandidate } from "@/lib/merge";
 import { autoMergeDuplicates } from "@/lib/merge-server";
@@ -137,6 +139,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "سعر الشحن غير صالح" }, { status: 400 });
     }
 
+    if (HIDDEN_PROVINCES.includes(province)) {
+      return NextResponse.json({ error: `الشحن لمحافظة ${province} غير متاح` }, { status: 400 });
+    }
+
+    // Shipping is priced here, not taken from the form: the form's value is 0 when the
+    // order is submitted before its price request finishes. The form's value is only
+    // used when Shopify couldn't be asked.
+    const productTotal = (items as { qty: number; price: number }[]).reduce((s, i) => s + Number(i.qty) * Number(i.price), 0);
+    const shipping     = await getShippingRate(String(province ?? ""), productTotal);
+    const shipCost     = shipping.ok ? shipping.rate : Number(shippingCost) || shipping.rate;
+    const shipTitle    = shipping.ok ? shipping.title : shippingTitle || shipping.title;
+
     // Build Shopify order payload
     const nameParts   = customerName.trim().split(" ");
     const firstName   = nameParts[0] ?? customerName;
@@ -215,10 +229,10 @@ export async function POST(req: NextRequest) {
         price:             String(item.price),
         requires_shipping: true,
       })),
-      ...(shippingCost > 0 ? {
+      ...(shipCost > 0 ? {
         shipping_lines: [{
-          title:  shippingTitle || "الشحن",
-          price:  String(shippingCost),
+          title:  shipTitle,
+          price:  String(shipCost),
           code:   "standard",
           source: "xeno",
         }],
