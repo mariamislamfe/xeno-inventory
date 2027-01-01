@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { Package, Archive, AlertTriangle, XCircle, RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SearchInput, Select } from "@/components/ui/Input";

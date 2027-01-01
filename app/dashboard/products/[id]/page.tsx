@@ -1,6 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { ArrowRight, Package, Tag, TrendingUp } from "lucide-react";
 import { getShopifyProduct } from "@/lib/shopify/products";
 import { Badge } from "@/components/ui/Badge";

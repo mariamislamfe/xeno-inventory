@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { Truck, Package, CheckCircle, RotateCcw, Eye, Clock, Loader2, AlertCircle, RefreshCw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";

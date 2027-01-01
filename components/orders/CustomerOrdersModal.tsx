@@ -3,7 +3,7 @@
 // Opened from the 🔁 "3 طلبات" badge: every order of this customer, and whether
 // they received it (J&T shipment status).
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { Loader2, Package } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";

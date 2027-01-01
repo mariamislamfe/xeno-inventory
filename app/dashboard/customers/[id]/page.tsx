@@ -1,6 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { ArrowRight, Phone, Mail, MapPin, ShoppingCart, TrendingUp, Calendar } from "lucide-react";
 import { getShopifyCustomer } from "@/lib/shopify/customers";
 import { shopifyFetch } from "@/lib/shopify/client";

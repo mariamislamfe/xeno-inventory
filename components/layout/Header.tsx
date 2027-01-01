@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Menu, Bell, Search, ChevronDown, LogOut, User, X, Sun, Moon, Loader2 } from "lucide-react";
 import { useTheme } from "@/components/providers/ThemeProvider";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 
 interface HeaderProps {
   title: string;

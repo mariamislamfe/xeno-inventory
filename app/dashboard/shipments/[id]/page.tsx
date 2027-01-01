@@ -1,6 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { ArrowRight, CheckCircle2, Circle, Clock, MapPin, Phone } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/client";
 import { Card } from "@/components/ui/Card";

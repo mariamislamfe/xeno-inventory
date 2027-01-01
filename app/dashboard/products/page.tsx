@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { Plus, Package, Eye, Edit, Download, RefreshCw, Loader2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SearchInput, Select } from "@/components/ui/Input";
